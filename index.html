@@ -1,0 +1,898 @@
+                                                                                                                                                                                                                                                                                                                                                                                                <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>We Repair Mac – Service Check-in</title>
+  <style>
+    :root {
+      --brand:       #0A84FF;
+      --brand-dark:  #0060D0;
+      --bg:          #F5F5F7;
+      --surface:     #FFFFFF;
+      --border:      #D1D1D6;
+      --text:        #1C1C1E;
+      --muted:       #6C6C70;
+      --green:       #34C759;
+      --red:         #FF3B30;
+      --amber:       #FF9F0A;
+      --radius:      12px;
+      --shadow:      0 2px 12px rgba(0,0,0,.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    a, button, .check-item, .cond-item, .tab-btn, .btn { touch-action: manipulation; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .app-header {
+      background: var(--text);
+      color: #fff;
+      padding: 18px 20px 14px;
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .app-header .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .app-header .logo span { color: var(--brand); }
+    .app-header .subtitle { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+    /* ── Tabs ── */
+    .tabs { display: flex; background: #fff; border-bottom: 1px solid var(--border); }
+    .tab-btn {
+      flex: 1; padding: 13px; font-size: 13px; font-weight: 600;
+      border: none; background: none; cursor: pointer; color: var(--muted);
+      border-bottom: 3px solid transparent; transition: all .2s;
+    }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+    /* ── Form ── */
+    .view { display: none; padding: 16px; max-width: 680px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    .section {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .section-title {
+      background: var(--text);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      padding: 10px 16px;
+    }
+    .section-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    .field label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 16px; color: var(--text);
+      background: var(--bg); transition: border-color .2s;
+      -webkit-appearance: none;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      outline: none; border-color: var(--brand);
+    }
+    .field textarea { resize: vertical; min-height: 80px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Ticket banner */
+    .ticket-banner {
+      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+      color: #fff; border-radius: var(--radius);
+      padding: 16px 20px; margin-bottom: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ticket-banner .label { font-size: 11px; opacity: .85; text-transform: uppercase; letter-spacing: .7px; }
+    .ticket-banner .ticket-num { font-size: 22px; font-weight: 700; letter-spacing: 1px; }
+    .ticket-banner .right { text-align: right; font-size: 13px; }
+    .ticket-banner .right .date-label { opacity: .85; font-size: 11px; }
+
+    /* Checklist */
+    .checklist { display: flex; flex-wrap: wrap; gap: 8px; }
+    .check-item {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 7px 12px; cursor: pointer;
+      transition: all .15s; user-select: none;
+    }
+    .check-item input[type=checkbox] { display: none; }
+    .check-item.checked { background: #E8F5FF; border-color: var(--brand); color: var(--brand-dark); font-weight: 600; }
+    .check-item .tick { font-size: 14px; }
+    .check-item span { font-size: 13px; }
+
+    /* Condition grid */
+    .cond-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cond-item {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; cursor: pointer;
+      transition: all .15s; user-select: none;
+    }
+    .cond-item input[type=checkbox] { display: none; }
+    .cond-item.checked { background: #FFF3E0; border-color: var(--amber); }
+    .cond-item .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+    .cond-item.checked .dot { background: var(--amber); }
+    .cond-item span { font-size: 13px; }
+
+    /* Terms */
+    .terms-box {
+      background: #F0F4FF; border: 1.5px solid #BFCFFF;
+      border-radius: 8px; padding: 12px 14px; font-size: 12.5px;
+      line-height: 1.55; color: #333;
+    }
+    .terms-accept {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 12px; cursor: pointer; margin-top: 8px;
+    }
+    .terms-accept input[type=checkbox] { width: 18px; height: 18px; margin-top: 1px; flex-shrink: 0; }
+    .terms-accept label { font-size: 13px; cursor: pointer; }
+
+    /* Estimate */
+    .estimate-row { display: flex; gap: 10px; align-items: center; }
+    .currency-badge {
+      font-size: 16px; font-weight: 700; color: var(--muted);
+      background: var(--border); border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    /* CTA Buttons */
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 15px; border-radius: var(--radius);
+      font-size: 15px; font-weight: 700; border: none; cursor: pointer;
+      transition: opacity .15s, transform .1s; text-decoration: none; color: #fff;
+    }
+    .btn:active { transform: scale(.97); opacity: .9; }
+    .btn-primary { background: var(--brand); }
+    .btn-whatsapp { background: #25D366; }
+    .btn-email { background: #555; }
+    .btn-print { background: var(--text); }
+    .btn-secondary { background: transparent; border: 2px solid var(--border); color: var(--text); }
+    .btn-icon { font-size: 18px; }
+
+    /* ── Receipt Preview ── */
+    #receipt-view { font-size: 14px; }
+    .receipt-paper {
+      background: #fff; border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .receipt-header {
+      background: var(--text); color: #fff; padding: 20px;
+      text-align: center;
+    }
+    .receipt-header .biz { font-size: 20px; font-weight: 800; letter-spacing: -.3px; }
+    .receipt-header .biz span { color: var(--brand); }
+    .receipt-header .sub { font-size: 11px; color: #aaa; margin-top: 4px; letter-spacing: .5px; }
+    .receipt-meta {
+      display: flex; justify-content: space-between;
+      background: #F0F4FF; padding: 12px 16px; font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .receipt-meta .tk-num { font-weight: 800; font-size: 16px; color: var(--brand-dark); }
+    .receipt-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .receipt-section:last-child { border-bottom: none; }
+    .receipt-section h3 { font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .8px; color: var(--muted); margin-bottom: 8px; }
+    .receipt-row { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    .receipt-row .key { color: var(--muted); font-size: 13px; }
+    .receipt-row .val { font-weight: 600; font-size: 13px; text-align: right; max-width: 60%; }
+    .badge-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .badge {
+      background: #E8F5FF; color: var(--brand-dark);
+      border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    }
+    .badge.warn { background: #FFF3E0; color: #B45309; }
+    .issue-text {
+      background: var(--bg); border-radius: 8px; padding: 10px 12px;
+      font-size: 13px; line-height: 1.55; margin-top: 4px; color: var(--text);
+    }
+    .estimate-display {
+      font-size: 24px; font-weight: 800; color: var(--green);
+      background: #E8FFF0; border-radius: 8px; padding: 10px 14px;
+      display: inline-block; margin-top: 4px;
+    }
+    .estimate-display.tbd { color: var(--muted); font-size: 16px; background: var(--bg); }
+    .auth-text { font-size: 12px; line-height: 1.55; color: #555; margin-top: 4px; }
+    .sig-line { border-bottom: 2px solid var(--text); margin-top: 20px; }
+    .sig-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .receipt-footer {
+      background: var(--text); color: #aaa; text-align: center;
+      padding: 14px; font-size: 11px; line-height: 1.7;
+    }
+    .receipt-footer a { color: var(--brand); text-decoration: none; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #333; color: #fff; padding: 10px 20px;
+      border-radius: 30px; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+
+    /* Validation */
+    .field input.err, .field textarea.err { border-color: var(--red); }
+    .err-msg { font-size: 11px; color: var(--red); margin-top: 3px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      .receipt-paper, .receipt-paper * { visibility: visible; }
+      .receipt-paper { position: absolute; top: 0; left: 0; width: 100%; box-shadow: none; }
+      .no-print { display: none !important; }
+    }
+
+    @media (min-width: 480px) {
+      .actions { flex-direction: row; flex-wrap: wrap; }
+      .actions .btn { flex: 1; min-width: 140px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── App Header ── -->
+<header class="app-header">
+  <div>
+    <div class="logo">We Repair <span>Mac</span></div>
+    <div class="subtitle">Service Check-in Form</div>
+  </div>
+</header>
+
+<!-- ── Tabs ── -->
+<div class="tabs no-print">
+  <button class="tab-btn active" id="tab-form" type="button">📋 New Check-in</button>
+  <button class="tab-btn" id="tab-receipt" type="button">🧾 Receipt Preview</button>
+</div>
+
+<!-- ── FORM VIEW ── -->
+<div id="form-view" class="view active">
+
+  <!-- Ticket Banner -->
+  <div class="ticket-banner">
+    <div>
+      <div class="label">Ticket / Work Order</div>
+      <div class="ticket-num" id="ticket-display">WRM-—</div>
+    </div>
+    <div class="right">
+      <div class="date-label">Date & Time</div>
+      <div id="datetime-display" style="font-weight:700; font-size:14px;">—</div>
+    </div>
+  </div>
+
+  <!-- Customer Details -->
+  <div class="section">
+    <div class="section-title">👤 Customer Details</div>
+    <div class="section-body">
+      <div class="field">
+        <label>Full Name *</label>
+        <input type="text" id="cust-name" placeholder="Jane Smith" autocomplete="name" inputmode="text" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Phone *</label>
+          <input type="tel" id="cust-phone" placeholder="+44 7700 000000" autocomplete="tel" inputmode="tel" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="cust-email" placeholder="jane@email.com" autocomplete="email" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Device Details -->
+  <div class="section">
+    <div class="section-title">💻 Device Details</div>
+    <div class="section-body">
+      <div class="row">
+        <div class="field">
+          <label>Make *</label>
+          <input type="text" id="dev-make" placeholder="Apple" />
+        </div>
+        <div class="field">
+          <label>Model *</label>
+          <input type="text" id="dev-model" placeholder="MacBook Pro 14"" />
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Serial / Asset Tag</label>
+          <input type="text" id="dev-serial" placeholder="C02XG0JHJGH5" autocapitalize="characters" />
+        </div>
+        <div class="field">
+          <label>Colour</label>
+          <input type="text" id="dev-colour" placeholder="Space Grey" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Password / PIN (optional)</label>
+        <input type="text" id="dev-password" placeholder="Leave blank if device has no password" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Accessories -->
+  <div class="section">
+    <div class="section-title">🎒 Accessories Received</div>
+    <div class="section-body">
+      <div class="checklist" id="accessories-list">
+        <div class="check-item" data-value="Charger">
+          <span class="tick">○</span><span>Charger</span>
+        </div>
+        <div class="check-item" data-value="Power Cable">
+          <span class="tick">○</span><span>Power Cable</span>
+        </div>
+        <div class="check-item" data-value="Bag / Case">
+          <span class="tick">○</span><span>Bag / Case</span>
+        </div>
+        <div class="check-item" data-value="Mouse">
+          <span class="tick">○</span><span>Mouse</span>
+        </div>
+        <div class="check-item" data-value="Keyboard">
+          <span class="tick">○</span><span>Keyboard</span>
+        </div>
+        <div class="check-item" data-value="USB Dongle">
+          <span class="tick">○</span><span>USB Dongle</span>
+        </div>
+        <div class="check-item" data-value="Stylus / Pen">
+          <span class="tick">○</span><span>Stylus / Pen</span>
+        </div>
+        <div class="check-item" data-value="SIM Tray Tool">
+          <span class="tick">○</span><span>SIM Tray Tool</span>
+        </div>
+      </div>
+      <div class="field">
+        <label>Other Accessories</label>
+        <input type="text" id="accessories-other" placeholder="e.g. Thunderbolt dock, external SSD..." />
+      </div>
+    </div>
+  </div>
+
+  <!-- Issue Reported -->
+  <div class="section">
+    <div class="section-title">🔧 Issue Reported</div>
+    <div class="section-body">
+      <div class="field">
+        <label>Describe the problem *</label>
+        <textarea id="issue-desc" placeholder="e.g. Will not power on. Customer states the device fell and has not turned on since."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Condition Check -->
+  <div class="section">
+    <div class="section-title">⚠️ Pre-existing Condition (tick all that apply)</div>
+    <div class="section-body">
+      <div class="cond-grid" id="condition-list">
+        <div class="cond-item" data-value="Scratches"><div class="dot"></div><span>Scratches</span></div>
+        <div class="cond-item" data-value="Cracked Screen"><div class="dot"></div><span>Cracked Screen</span></div>
+        <div class="cond-item" data-value="Dents / Dints"><div class="dot"></div><span>Dents / Dints</span></div>
+        <div class="cond-item" data-value="Broken Keys"><div class="dot"></div><span>Broken Keys</span></div>
+        <div class="cond-item" data-value="Water Damage"><div class="dot"></div><span>Water Damage</span></div>
+        <div class="cond-item" data-value="Missing Parts"><div class="dot"></div><span>Missing Parts</span></div>
+        <div class="cond-item" data-value="Burn Marks"><div class="dot"></div><span>Burn Marks</span></div>
+        <div class="cond-item" data-value="No Visible Damage"><div class="dot"></div><span>No Visible Damage</span></div>
+      </div>
+      <div class="field">
+        <label>Additional Notes on Condition</label>
+        <input type="text" id="cond-notes" placeholder="e.g. Small crack top-left corner of lid" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Estimate -->
+  <div class="section">
+    <div class="section-title">💷 Estimate</div>
+    <div class="section-body">
+      <div class="estimate-row">
+        <div class="currency-badge">£</div>
+        <div class="field" style="flex:1; margin:0">
+          <input type="number" id="estimate" placeholder="0.00 — leave blank for TBD" step="0.01" min="0" inputmode="decimal" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Estimate Notes</label>
+        <input type="text" id="estimate-notes" placeholder="e.g. Diagnostic fee: £35. Full quote pending inspection." />
+      </div>
+    </div>
+  </div>
+
+  <!-- Authorisation & Terms -->
+  <div class="section">
+    <div class="section-title">📄 Authorisation & Terms</div>
+    <div class="section-body">
+      <div class="terms-box">
+        By accepting this form, you authorise <strong>We Repair Mac</strong> to perform diagnostic examination and/or repair work on the device described above.
+        <br/><br/>
+        You acknowledge that data loss may occur during the repair process. We Repair Mac is not liable for any loss of data. We strongly advise that you back up your data before leaving the device with us.
+        <br/><br/>
+        Uncollected devices left for more than <strong>90 days</strong> after notification that repair is complete may be subject to a storage charge or disposal per our terms and conditions.
+        <br/><br/>
+        You confirm that the device belongs to you or you have the legal authority to authorise its repair.
+      </div>
+      <div class="terms-accept">
+        <input type="checkbox" id="terms-agreed" />
+        <label for="terms-agreed">Customer has verbally agreed to the above terms and authorises the repair / diagnostic.</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate -->
+  <div class="actions no-print" style="margin-bottom:32px;">
+    <button class="btn btn-primary" id="btn-generate" type="button">
+      <span class="btn-icon">🧾</span> Generate Receipt
+    </button>
+    <button class="btn btn-secondary" id="btn-reset" type="button">
+      <span class="btn-icon">↺</span> Reset Form
+    </button>
+  </div>
+
+</div><!-- /form-view -->
+
+
+<!-- ── RECEIPT VIEW ── -->
+<div id="receipt-view" class="view">
+
+  <!-- Share Buttons -->
+  <div class="actions no-print" id="share-actions" style="margin-bottom:14px; display:none;">
+    <button class="btn btn-whatsapp" id="btn-wa-top" type="button">
+      <span class="btn-icon">💬</span> Share via WhatsApp
+    </button>
+    <button class="btn btn-email" id="btn-email-top" type="button">
+      <span class="btn-icon">✉️</span> Send via Email
+    </button>
+    <button class="btn btn-print" id="btn-print" type="button">
+      <span class="btn-icon">🖨️</span> Print / Save PDF
+    </button>
+  </div>
+
+  <div class="receipt-paper" id="receipt-output">
+    <div style="padding:40px; text-align:center; color:var(--muted);">
+      Fill in the form and tap <strong>Generate Receipt</strong> to preview it here.
+    </div>
+  </div>
+
+  <div class="actions no-print" id="share-actions-bottom" style="margin-top:14px; margin-bottom:32px; display:none;">
+    <button class="btn btn-whatsapp" id="btn-wa-bottom" type="button">
+      <span class="btn-icon">💬</span> Share via WhatsApp
+    </button>
+    <button class="btn btn-email" id="btn-email-bottom" type="button">
+      <span class="btn-icon">✉️</span> Send via Email
+    </button>
+  </div>
+
+</div><!-- /receipt-view -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ── State ──────────────────────────────────────────────────
+  let currentTicket = '';
+  let currentDatetime = '';
+  let receiptData = null;
+
+  // ── Init ──────────────────────────────────────────────────
+  function init() {
+    currentTicket = generateTicketNumber();
+    currentDatetime = now();
+    document.getElementById('ticket-display').textContent = currentTicket;
+    document.getElementById('datetime-display').textContent = currentDatetime;
+  }
+
+  function generateTicketNumber() {
+    const stored = JSON.parse(localStorage.getItem('wrm_counter') || '{}');
+    const today = todayKey();
+    const count = (stored.date === today ? stored.count : 0) + 1;
+    localStorage.setItem('wrm_counter', JSON.stringify({ date: today, count }));
+    return `WRM-${today}-${String(count).padStart(4, '0')}`;
+  }
+
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function now() {
+    const d = new Date();
+    return d.toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' });
+  }
+
+  // ── Tab switching ──────────────────────────────────────────
+  function showTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', (i===0 && tab==='form') || (i===1 && tab==='receipt')));
+    document.getElementById('form-view').classList.toggle('active', tab === 'form');
+    document.getElementById('receipt-view').classList.toggle('active', tab === 'receipt');
+    window.scrollTo(0, 0);
+  }
+
+  // ── Toggle Checklist ──────────────────────────────────────
+  function toggleCheck(el) {
+    const isChecked = el.classList.toggle('checked');
+    el.querySelector('.tick').textContent = isChecked ? '✓' : '○';
+  }
+  function toggleCond(el) {
+    el.classList.toggle('checked');
+  }
+
+  // ── Get checked values ────────────────────────────────────
+  function getCheckedAccessories() {
+    const items = [];
+    document.querySelectorAll('#accessories-list .check-item.checked').forEach(el => items.push(el.dataset.value));
+    const other = document.getElementById('accessories-other').value.trim();
+    if (other) items.push(...other.split(',').map(s => s.trim()).filter(Boolean));
+    return items;
+  }
+  function getCheckedConditions() {
+    const items = [];
+    document.querySelectorAll('#condition-list .cond-item.checked').forEach(el => items.push(el.dataset.value));
+    return items;
+  }
+
+  // ── Validation ────────────────────────────────────────────
+  function validate() {
+    let ok = true;
+    const required = [
+      { id: 'cust-name',  msg: 'Customer name is required' },
+      { id: 'cust-phone', msg: 'Phone number is required'  },
+      { id: 'dev-make',   msg: 'Device make is required'   },
+      { id: 'dev-model',  msg: 'Device model is required'  },
+      { id: 'issue-desc', msg: 'Please describe the issue' },
+    ];
+    required.forEach(r => {
+      const el = document.getElementById(r.id);
+      const errId = r.id + '-err';
+      el.classList.remove('err');
+      const existing = document.getElementById(errId);
+      if (existing) existing.remove();
+      if (!el.value.trim()) {
+        el.classList.add('err');
+        const msg = document.createElement('div');
+        msg.className = 'err-msg'; msg.id = errId; msg.textContent = r.msg;
+        el.parentNode.appendChild(msg);
+        ok = false;
+      }
+    });
+    return ok;
+  }
+
+  // ── Generate Receipt ──────────────────────────────────────
+  function generateReceipt() {
+    if (!validate()) { showToast('⚠️ Please fill in all required fields'); return; }
+
+    receiptData = {
+      ticket:       currentTicket,
+      datetime:     currentDatetime,
+      custName:     v('cust-name'),
+      custPhone:    v('cust-phone'),
+      custEmail:    v('cust-email'),
+      devMake:      v('dev-make'),
+      devModel:     v('dev-model'),
+      devSerial:    v('dev-serial'),
+      devColour:    v('dev-colour'),
+      devPassword:  v('dev-password'),
+      accessories:  getCheckedAccessories(),
+      issue:        v('issue-desc'),
+      conditions:   getCheckedConditions(),
+      condNotes:    v('cond-notes'),
+      estimate:     v('estimate'),
+      estNotes:     v('estimate-notes'),
+      termsAgreed:  document.getElementById('terms-agreed').checked,
+    };
+
+    renderReceipt(receiptData);
+    showTab('receipt');
+    document.getElementById('share-actions').style.display = 'flex';
+    document.getElementById('share-actions-bottom').style.display = 'flex';
+    showToast('✅ Receipt generated!');
+  }
+
+  function v(id) { return document.getElementById(id).value.trim(); }
+
+  // ── Render HTML receipt ───────────────────────────────────
+  function renderReceipt(d) {
+    const accessories = d.accessories.length ? d.accessories.map(a => `<span class="badge">${esc(a)}</span>`).join('') : '<span style="color:var(--muted);font-size:13px">None received</span>';
+    const conditions  = d.conditions.length  ? d.conditions.map(c =>  `<span class="badge warn">${esc(c)}</span>`).join('') : '<span style="color:var(--muted);font-size:13px">No damage noted</span>';
+    const estDisplay  = d.estimate
+      ? `<div class="estimate-display">£${parseFloat(d.estimate).toFixed(2)}</div>`
+      : `<div class="estimate-display tbd">To Be Confirmed after diagnostic</div>`;
+    const estNotes    = d.estNotes ? `<p style="font-size:12px;color:var(--muted);margin-top:6px">${esc(d.estNotes)}</p>` : '';
+    const termsStatus = d.termsAgreed ? '✅ Agreed verbally' : '⚠️ Not confirmed';
+
+    document.getElementById('receipt-output').innerHTML = `
+      <div class="receipt-header">
+        <div class="biz">We Repair <span>Mac</span></div>
+        <div class="sub">SERVICE CHECK-IN RECEIPT</div>
+      </div>
+
+      <div class="receipt-meta">
+        <div>
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px">Work Order</div>
+          <div class="tk-num">${esc(d.ticket)}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px">Date &amp; Time</div>
+          <div style="font-weight:700">${esc(d.datetime)}</div>
+        </div>
+      </div>
+
+      <div class="receipt-section">
+        <h3>Customer Details</h3>
+        <div class="receipt-row"><span class="key">Name</span><span class="val">${esc(d.custName)}</span></div>
+        <div class="receipt-row"><span class="key">Phone</span><span class="val">${esc(d.custPhone)}</span></div>
+        ${d.custEmail ? `<div class="receipt-row"><span class="key">Email</span><span class="val">${esc(d.custEmail)}</span></div>` : ''}
+      </div>
+
+      <div class="receipt-section">
+        <h3>Device Details</h3>
+        <div class="receipt-row"><span class="key">Make &amp; Model</span><span class="val">${esc(d.devMake)} ${esc(d.devModel)}</span></div>
+        ${d.devSerial ? `<div class="receipt-row"><span class="key">Serial / Asset Tag</span><span class="val" style="font-family:monospace">${esc(d.devSerial)}</span></div>` : ''}
+        ${d.devColour ? `<div class="receipt-row"><span class="key">Colour</span><span class="val">${esc(d.devColour)}</span></div>` : ''}
+        ${d.devPassword ? `<div class="receipt-row"><span class="key">Password / PIN</span><span class="val" style="font-family:monospace">${esc(d.devPassword)}</span></div>` : ''}
+      </div>
+
+      <div class="receipt-section">
+        <h3>Accessories Received</h3>
+        <div class="badge-list">${accessories}</div>
+      </div>
+
+      <div class="receipt-section">
+        <h3>Issue Reported by Customer</h3>
+        <div class="issue-text">${esc(d.issue)}</div>
+      </div>
+
+      <div class="receipt-section">
+        <h3>Pre-existing Condition</h3>
+        <div class="badge-list">${conditions}</div>
+        ${d.condNotes ? `<p style="font-size:12px;margin-top:8px;color:var(--muted)">${esc(d.condNotes)}</p>` : ''}
+      </div>
+
+      <div class="receipt-section">
+        <h3>Estimate</h3>
+        ${estDisplay}
+        ${estNotes}
+      </div>
+
+      <div class="receipt-section">
+        <h3>Authorisation &amp; Terms</h3>
+        <p class="auth-text">
+          By leaving this device, the customer authorises <strong>We Repair Mac</strong> to perform diagnostics and/or repair.
+          The customer acknowledges that data loss may occur and We Repair Mac accepts no liability for any loss of data.
+          The customer confirms the device is theirs or they have authority to authorise repair.
+          Verbal authorisation: <strong>${termsStatus}</strong>
+        </p>
+        <div style="margin-top:20px;">
+          <div class="sig-line"></div>
+          <div class="sig-label">Customer Signature</div>
+        </div>
+        <div style="margin-top:14px;">
+          <div class="sig-line"></div>
+          <div class="sig-label">Technician Signature</div>
+        </div>
+      </div>
+
+      <div class="receipt-footer">
+        <strong>We Repair Mac</strong><br/>
+        <a href="mailto:info@werepairmac.co.uk">info@werepairmac.co.uk</a><br/>
+        Thank you for choosing us. We'll be in touch soon!
+      </div>
+    `;
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── WhatsApp Share ────────────────────────────────────────
+  function shareWhatsApp() {
+    if (!receiptData) { showToast('Generate a receipt first'); return; }
+    const d = receiptData;
+    const acc  = d.accessories.length ? d.accessories.join(', ') : 'None';
+    const cond = d.conditions.length  ? d.conditions.join(', ')  : 'No damage noted';
+    const est  = d.estimate ? '\u00a3' + parseFloat(d.estimate).toFixed(2) : 'To be confirmed';
+
+    // Plain ASCII only - no emoji, no *, no box-drawing chars.
+    // These can display as garbled unknown symbols on various phones.
+    const lines = [
+      'WE REPAIR MAC - SERVICE RECEIPT',
+      '--------------------------------',
+      'Work Order : ' + d.ticket,
+      'Date/Time  : ' + d.datetime,
+      '--------------------------------',
+      '',
+      'CUSTOMER',
+      'Name  : ' + d.custName,
+      'Phone : ' + d.custPhone,
+      d.custEmail   ? 'Email : ' + d.custEmail   : null,
+      '',
+      'DEVICE',
+      'Make/Model : ' + d.devMake + ' ' + d.devModel,
+      d.devSerial   ? 'Serial     : ' + d.devSerial   : null,
+      d.devColour   ? 'Colour     : ' + d.devColour   : null,
+      d.devPassword ? 'Password   : ' + d.devPassword : null,
+      '',
+      'ACCESSORIES',
+      acc,
+      '',
+      'ISSUE REPORTED',
+      d.issue,
+      '',
+      'PRE-EXISTING CONDITION',
+      cond,
+      d.condNotes   ? 'Notes: ' + d.condNotes : null,
+      '',
+      'ESTIMATE : ' + est,
+      d.estNotes    ? d.estNotes : null,
+      '',
+      'AUTHORISATION',
+      d.termsAgreed
+        ? 'Customer verbally agreed to terms.'
+        : 'Terms NOT confirmed by customer.',
+      '',
+      '--------------------------------',
+      'We Repair Mac',
+      'info@werepairmac.co.uk',
+      'Please keep this as your receipt.',
+    ].filter(function (l) { return l !== null; }).join('\n');
+
+    const encoded = encodeURIComponent(lines);
+
+    // 1. Use native Share Sheet if supported (iOS Safari, Android Chrome)
+    //    This lets the customer choose WhatsApp, iMessage, email etc.
+    if (navigator.share) {
+      navigator.share({
+        title: 'We Repair Mac - Receipt ' + d.ticket,
+        text: lines
+      }).catch(function () {}); // user dismissed - silent
+      return;
+    }
+
+    // 2. Fallback: whatsapp:// deep link on mobile, wa.me on desktop
+    var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    window.location.href = isMobile
+      ? 'whatsapp://send?text=' + encoded
+      : 'https://wa.me/?text=' + encoded;
+  }
+
+  // ── Email Share ────────────────────────────────────────────
+  function shareEmail() {
+    if (!receiptData) { showToast('Generate a receipt first'); return; }
+    const d = receiptData;
+    const acc  = d.accessories.length ? d.accessories.join(', ') : 'None';
+    const cond = d.conditions.length  ? d.conditions.join(', ')  : 'No damage noted';
+    const est  = d.estimate ? `£${parseFloat(d.estimate).toFixed(2)}` : 'To be confirmed';
+
+    const subject = `We Repair Mac – Service Receipt ${d.ticket}`;
+    const body = [
+      `Dear ${d.custName},`,
+      ``,
+      `Thank you for bringing your device to We Repair Mac. Please find your service check-in receipt below.`,
+      ``,
+      '-------------------------------------------',
+      'WORK ORDER: ' + d.ticket,
+      'DATE & TIME: ' + d.datetime,
+      '-------------------------------------------',
+      ``,
+      `CUSTOMER DETAILS`,
+      `Name:  ${d.custName}`,
+      `Phone: ${d.custPhone}`,
+      d.custEmail ? `Email: ${d.custEmail}` : null,
+      ``,
+      `DEVICE DETAILS`,
+      `Make & Model: ${d.devMake} ${d.devModel}`,
+      d.devSerial ? `Serial / Asset Tag: ${d.devSerial}` : null,
+      d.devColour ? `Colour: ${d.devColour}` : null,
+      ``,
+      `ACCESSORIES RECEIVED`,
+      acc,
+      ``,
+      `ISSUE REPORTED`,
+      d.issue,
+      ``,
+      `PRE-EXISTING CONDITION`,
+      cond,
+      d.condNotes ? `Notes: ${d.condNotes}` : null,
+      ``,
+      `ESTIMATE`,
+      est,
+      d.estNotes ? d.estNotes : null,
+      ``,
+      `AUTHORISATION`,
+      `Customer has ${d.termsAgreed ? 'verbally agreed' : 'NOT confirmed'} to terms allowing We Repair Mac to perform diagnostics/repair.`,
+      `We Repair Mac accepts no liability for data loss during the repair process.`,
+      ``,
+      '-------------------------------------------',
+      'We Repair Mac',
+      'info@werepairmac.co.uk',
+      ``,
+      `Please reply to this email if you have any questions.`,
+    ].filter(l => l !== null).join('\n');
+
+    const to = d.custEmail || '';
+    const mailto = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
+  }
+
+  // ── Reset ──────────────────────────────────────────────────
+  function resetForm() {
+    if (!confirm('Reset the form and start a new check-in?')) return;
+    document.querySelectorAll('.check-item').forEach(el => {
+      el.classList.remove('checked');
+      el.querySelector('.tick').textContent = '○';
+    });
+    document.querySelectorAll('.cond-item').forEach(el => {
+      el.classList.remove('checked');
+    });
+    ['cust-name','cust-phone','cust-email','dev-make','dev-model','dev-serial',
+     'dev-colour','dev-password','accessories-other','issue-desc','cond-notes',
+     'estimate','estimate-notes'].forEach(id => { document.getElementById(id).value = ''; });
+    document.getElementById('terms-agreed').checked = false;
+    document.querySelectorAll('.err-msg').forEach(e => e.remove());
+    document.querySelectorAll('.err').forEach(e => e.classList.remove('err'));
+    receiptData = null;
+    currentTicket = generateTicketNumber();
+    currentDatetime = now();
+    document.getElementById('ticket-display').textContent = currentTicket;
+    document.getElementById('datetime-display').textContent = currentDatetime;
+    document.getElementById('receipt-output').innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted)">Fill in the form and tap <strong>Generate Receipt</strong> to preview it here.</div>';
+    document.getElementById('share-actions').style.display = 'none';
+    document.getElementById('share-actions-bottom').style.display = 'none';
+    showToast('✅ Form reset. New ticket: ' + currentTicket);
+  }
+
+  // ── Toast ──────────────────────────────────────────────────
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ── Bootstrap: wire everything up after DOM is ready ────────
+  document.addEventListener('DOMContentLoaded', function () {
+    init();
+
+    // Tab buttons
+    document.getElementById('tab-form').addEventListener('click', function () { showTab('form'); });
+    document.getElementById('tab-receipt').addEventListener('click', function () { showTab('receipt'); });
+
+    // Action buttons
+    document.getElementById('btn-generate').addEventListener('click', generateReceipt);
+    document.getElementById('btn-reset').addEventListener('click', resetForm);
+
+    // Share / print buttons
+    document.getElementById('btn-wa-top').addEventListener('click', shareWhatsApp);
+    document.getElementById('btn-email-top').addEventListener('click', shareEmail);
+    document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+    document.getElementById('btn-wa-bottom').addEventListener('click', shareWhatsApp);
+    document.getElementById('btn-email-bottom').addEventListener('click', shareEmail);
+
+    // Checklist chips
+    document.querySelectorAll('#accessories-list .check-item').forEach(function (el) {
+      el.addEventListener('click', function () { toggleCheck(el); });
+    });
+    document.querySelectorAll('#condition-list .cond-item').forEach(function (el) {
+      el.addEventListener('click', function () { toggleCond(el); });
+    });
+  });
+
+}());
+</script>
+</body>
+</html>
